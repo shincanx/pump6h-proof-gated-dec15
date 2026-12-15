@@ -13,8 +13,8 @@ import os
 import sys
 from collections import deque
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "vendor"))
-import makefun_bot  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from vendor import makefun_bot  # noqa: E402
 
 SOL = makefun_bot.LAMPORTS_PER_SOL
 MIN_RESERVE = 5 * SOL
@@ -214,4 +214,10 @@ def on_batch(state, batch):
 
 
 if __name__ == "__main__":
-    makefun_bot.run(on_batch)
+    try:
+        makefun_bot.run(on_batch)
+    except makefun_bot.ProtocolError as exc:
+        # No harness attached (stdin already at EOF before hello): exit
+        # cleanly. Once hello arrives, protocol errors still propagate.
+        if str(exc) != "input ended before hello":
+            raise
